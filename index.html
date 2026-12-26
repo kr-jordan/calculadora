@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calculadora</title>
+    <link rel="stylesheet" href="style.css">
+    </head>
+
+<body>
+    <main class="calculadora">
+        <h1>Calculadora</h1>
+        <input id="visor" type="text" value="0" readonly aria-label="Visor da calculadora">
+        <div class="teclas">
+            <button type="button" onclick="digitar('7')">7</button>
+            <button type="button" onclick="digitar('8')">8</button>
+            <button type="button" onclick="digitar('9')">9</button>
+            <button type="button" onclick="escolher('/')">÷</button>
+            <button type="button" onclick="digitar('4')">4</button>
+            <button type="button" onclick="digitar('5')">5</button>
+            <button type="button" onclick="digitar('6')">6</button>
+            <button type="button" onclick="escolher('*')">×</button>
+            <button type="button" onclick="digitar('1')">1</button>
+            <button type="button" onclick="digitar('2')">2</button>
+            <button type="button" onclick="digitar('3')">3</button>
+            <button type="button" onclick="escolher('-')">−</button>
+            <button type="button" onclick="digitar('0')">0</button>
+            <button type="button" onclick="digitar('.')">,</button>
+            <button type="button" onclick="resolver()">=</button>
+            <button type="button" onclick="escolher('+')">+</button>
+            <button type="button" onclick="limpar()">C</button>
+        </div>
+    </main>
+    <script>
+        const visor = document.getElementById("visor");
+        let primeiro = null;
+        let operacao = null;
+        let novoNumero = true;
+        function digitar(valor) {
+            if (visor.value.startsWith("Erro")) limpar();
+            if (valor === ".") valor = ",";
+            if (novoNumero) {
+                visor.value = valor === "," ? "0," : valor;
+                novoNumero = false;
+                return;
+            }
+            if (valor === "," && visor.value.includes(",")) return;
+            visor.value = visor.value === "0" && valor !== "," ? valor : visor.value + valor;
+        }
+        function escolher(op) {
+            if (visor.value.startsWith("Erro")) return;
+            if (operacao !== null && !novoNumero && !resolver()) return;
+            primeiro = Number(visor.value.replace(",", "."));
+            operacao = op;
+            novoNumero = true;
+        }
+        function resolver() {
+            if (operacao === null || novoNumero) return false;
+            const segundo = Number(visor.value.replace(",", "."));
+            if (operacao === "/" && segundo === 0) {
+                visor.value = "Erro: divisão por zero";
+                primeiro = null;
+                operacao = null;
+                novoNumero = true;
+                return false;
+            }
+            let resultado;
+            if (operacao === "+") resultado = primeiro + segundo;
+            else if (operacao === "-") resultado = primeiro - segundo;
+            else if (operacao === "*") resultado = primeiro * segundo;
+            else resultado = primeiro / segundo;
+            visor.value = Number.isFinite(resultado) ? String(Number(resultado.toPrecision(15))).replace(".", ",") : "Erro";
+            primeiro = null;
+            operacao = null;
+            novoNumero = true;
+            return !visor.value.startsWith("Erro");
+        }
+        function limpar() {
+            visor.value = "0";
+            primeiro = null;
+            operacao = null;
+            novoNumero = true;
+        }
+    </script>
+</body>
+
+</html>
